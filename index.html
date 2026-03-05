@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业培训师课程大纲和讲稿生成工具</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>企业培训师课程大纲和讲稿生成工具</h1>
+        </header>
+        
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="panel-header">
+                    <h2>课程信息输入</h2>
+                </div>
+                <form id="courseForm">
+                    <div class="form-group">
+                        <label for="courseTitle">课程标题</label>
+                        <input type="text" id="courseTitle" placeholder="请输入课程标题" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="courseDuration">课程时长（小时）</label>
+                        <input type="number" id="courseDuration" placeholder="例如：4" min="1" max="40" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="targetAudience">目标受众</label>
+                        <textarea id="targetAudience" placeholder="请描述目标受众（例如：新员工、中层管理者等）" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="courseObjectives">课程目标</label>
+                        <textarea id="courseObjectives" placeholder="请输入课程目标，每行一个" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="keyTopics">关键主题</label>
+                        <textarea id="keyTopics" placeholder="请输入关键主题，每行一个" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="teachingMethod">教学方法</label>
+                        <select id="teachingMethod" required>
+                            <option value="">请选择教学方法</option>
+                            <option value="lecture">讲座式</option>
+                            <option value="interactive">互动式</option>
+                            <option value="workshop">工作坊</option>
+                            <option value="case_study">案例分析</option>
+                            <option value="mixed">混合式</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="apiKey">Kimi API Key</label>
+                        <input type="password" id="apiKey" placeholder="输入Kimi API Key以使用AI生成功能" title="Kimi API Key" required>
+                        <small style="display: block; margin-top: 5px; color: #6c757d; font-size: 12px;">获取API Key: <a href="https://platform.moonshot.cn/console/api-keys" target="_blank">https://platform.moonshot.cn/console/api-keys</a></small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">生成大纲</button>
+                </form>
+            </div>
+            
+            <div class="right-panel">
+                <div class="panel-header">
+                    <h2 id="panelTitle">大纲/讲稿显示区域</h2>
+                </div>
+                <div id="outputArea" class="output-area">
+                    <div class="placeholder">
+                        <p>请输入课程信息并点击"生成大纲"按钮</p>
+                    </div>
+                </div>
+                
+                <div id="actionButtons" class="action-buttons" style="display: none;">
+                    <div class="form-group" id="outlineVersionGroup" style="display: none; width: 100%; margin-bottom: 10px;">
+                        <label for="outlineVersionSelect">选择大纲版本</label>
+                        <select id="outlineVersionSelect" class="form-control" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" title="选择要使用的大纲版本">
+                            <option value="">请选择大纲版本</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="moduleSelectGroup" style="display: none; width: 100%; margin-bottom: 10px;">
+                        <label for="moduleSelect">选择模块生成讲稿</label>
+                        <select id="moduleSelect" class="form-control" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px;" title="选择要生成讲稿的模块">
+                            <option value="">请选择模块</option>
+                        </select>
+                        <button id="generateModuleScriptBtn" class="btn btn-primary" style="margin-top: 10px; width: 100%;">生成模块讲稿</button>
+                    </div>
+                    <button id="regenerateBtn" class="btn btn-secondary">重新生成</button>
+                    <button id="editBtn" class="btn btn-secondary">编辑</button>
+                    <button id="copyBtn" class="btn btn-secondary">复制</button>
+                    <button id="downloadBtn" class="btn btn-success">下载Word</button>
+                    <button id="downloadFullScriptBtn" class="btn btn-success" style="display: none;">下载完整讲稿</button>
+                    <button id="confirmBtn" class="btn btn-primary" style="display: none;">确认大纲</button>
+                    <button id="backToOutlineBtn" class="btn btn-secondary" style="display: none;">返回大纲</button>
+                </div>
+                
+                <div id="regenerateCount" class="regenerate-count" style="display: none;">
+                    已重新生成：<span id="countValue">0</span>/5 次
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="editModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>编辑内容</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <textarea id="editContent"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button id="saveEditBtn" class="btn btn-primary">保存</button>
+                <button id="cancelEditBtn" class="btn btn-secondary">取消</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.2.0/docx.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
